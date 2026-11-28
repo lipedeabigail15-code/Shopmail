@@ -9,7 +9,7 @@
 <style>
 *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
 body{margin:0;background:#f6f7fb;color:#111}
-.wrap{max-width:520px;margin:0 auto;padding:16px}
+.wrap{max-width:560px;margin:0 auto;padding:16px}
 .card{background:#fff;border-radius:16px;padding:22px;box-shadow:0 4px 20px rgba(0,0,0,.06);margin-bottom:14px}
 h1{font-size:28px;margin:8px 0 6px}
 h2{font-size:22px;margin:8px 0 6px}
@@ -17,6 +17,7 @@ p{color:#666;font-size:14px;line-height:1.6}
 input,textarea{width:100%;padding:13px;border:1px solid #ddd;border-radius:11px;font-size:15px;margin:8px 0;outline:none}
 button{width:100%;padding:14px;border:0;border-radius:11px;background:#6c5ce7;color:#fff;font-weight:700;font-size:15px;cursor:pointer}
 button.secondary{background:#eee;color:#111}
+button.small{padding:10px;font-size:13px}
 button:disabled{opacity:.6}
 .badge{display:inline-block;background:#eef2ff;color:#6c5ce7;padding:6px 11px;border-radius:20px;font-size:12px;font-weight:700}
 .hidden{display:none}
@@ -29,12 +30,12 @@ button:disabled{opacity:.6}
 .plan.pop{border-color:#6c5ce7;background:#f8f7ff}
 .credits{background:#fff3cd;color:#7a5a00;padding:10px 14px;border-radius:20px;font-size:13px;font-weight:700;text-align:center}
 .sub{display:flex;justify-content:space-between;align-items:center;background:#f9f9fb;padding:10px 12px;border-radius:10px;margin:6px 0;font-size:14px}
+label{font-size:13px;font-weight:700;color:#333}
+.small-text{font-size:12px;color:#888}
 </style>
 </head>
 <body>
 <div class="wrap">
-
-<!-- PAGE 1: SIGN UP / LOGIN -->
 <div id="pageAuth" class="card">
   <span class="badge">✉️ SHOPMAIL</span>
   <h1>Grow your shop with email.</h1>
@@ -52,8 +53,6 @@ button:disabled{opacity:.6}
   <p id="authMsg"></p>
   <p style="font-size:12px">We'll send you a magic link. No password needed.</p>
 </div>
-
-<!-- PAGE 2: CHECK MAIL -->
 <div id="pageCheckMail" class="card hidden" style="text-align:center">
   <div style="font-size:48px">📩</div>
   <h2>Check your email!</h2>
@@ -61,8 +60,6 @@ button:disabled{opacity:.6}
   <p>Tap the link in that email to enter Shopmail. It may be in spam.</p>
   <button class="secondary" onclick="backToAuth()">← Use another email</button>
 </div>
-
-<!-- PAGE 3: MAIN APP -->
 <div id="pageMain" class="hidden">
   <div class="card">
     <div style="display:flex;justify-content:space-between;align-items:center">
@@ -72,68 +69,89 @@ button:disabled{opacity:.6}
     <h2 style="margin-top:12px">Hi, <span id="userName"></span> 👋</h2>
     <p style="margin:0" id="shopLabel"></p>
   </div>
-  <div class="credits">🎁 <span id="creditsText">50</span> emails left</div>
+  <div class="credits">🎁 <span id="creditsText">50</span> emails left <span id="planLabel"></span></div>
   <div class="card">
     <h3 style="margin:0">Subscribers (<span id="count">0</span>)</h3>
+    <p class="small-text">Who will receive your promo? Add customers here.</p>
     <div style="display:flex;gap:8px"><input id="newSub" type="email" placeholder="customer@email.com"><button onclick="addSub()" style="width:100px">Add</button></div>
-    <div id="subList"></div>
+    <label style="margin-top:10px;display:block">📋 BULK ADD — Paste up to 1000 emails</label>
+    <textarea id="bulkEmails" rows="5" placeholder="Paste emails here, one per line or separated by comma:&#10;ada@gmail.com&#10;chidi@yahoo.com&#10;funke@gmail.com"></textarea>
+    <div style="display:flex;gap:8px">
+      <button class="small secondary" onclick="addBulk()">Add All Pasted Emails</button>
+      <button class="small secondary" onclick="clearSubs()" style="color:#c00">Clear All</button>
+    </div>
+    <p id="bulkMsg" class="small-text"></p>
+    <div id="subList" style="max-height:200px;overflow:auto"></div>
   </div>
   <div class="card">
     <h3 style="margin:0">Compose Promo</h3>
+    <label>Subject</label>
     <input id="subject" placeholder="Subject: e.g. 20% OFF This Weekend!">
+    <label>Message</label>
     <textarea id="message" rows="5" placeholder="Hi! We have a special offer for you..."></textarea>
-    <input id="ctaText" placeholder="Button text: Shop Now">
-    <input id="ctaUrl" placeholder="Button link: https://yourshop.com">
+    <label>Reply-To Email (Where replies go)</label>
+    <input id="replyTo" type="email" placeholder="e.g. shopowner@gmail.com — replies go here, NOT to you">
+    <p class="small-text">⚠️ When customers click Reply, their reply goes to this Reply-To email.</p>
+    <label>Button Text</label>
+    <input id="ctaText" placeholder="Shop Now">
+    <label>Button Link</label>
+    <input id="ctaUrl" placeholder="https://yourshop.com">
     <button id="sendBtn" onclick="sendPromo()">SEND TO ALL →</button>
     <p id="sendMsg"></p>
   </div>
   <button class="secondary" onclick="showSubscribe()">View Plans / Upgrade →</button>
 </div>
-
-<!-- PAGE 4: SUBSCRIPTION + PAYSTACK -->
 <div id="pageSubscribe" class="hidden">
   <div class="card" style="text-align:center">
     <div style="font-size:40px">🎉</div>
-    <h2 id="subTitle">Upgrade to keep sending</h2>
-    <p id="subDesc">You've used your 50 free emails. Choose a plan to continue.</p>
+    <h2 id="subTitle">Choose Your Plan</h2>
+    <p id="subDesc">Pick a plan to keep sending to your customers.</p>
     <p><b>Current balance: <span id="creditsSub">50</span> emails</b></p>
   </div>
   <div class="card">
     <div class="plan">
-      <b>Starter — ₦2,500 / month</b><p>500 emails / month • 1 shop • Email support</p>
-      <button onclick="payWithPaystack('Starter',250000,500)">Pay ₦2,500 with Paystack</button>
+      <b>DAILY — ₦2,000</b><p>200 mails • Valid for 1 day • For quick promo</p>
+      <button onclick="payWithPaystack('Daily',200000,200)">Pay ₦2,000 with Paystack</button>
     </div>
     <div class="plan pop">
-      <b>Growth — ₦5,000 / month ⭐ Most Popular</b><p>2,000 emails / month • Unlimited subscribers</p>
-      <button onclick="payWithPaystack('Growth',500000,2000)">Pay ₦5,000 with Paystack</button>
+      <b>WEEKLY — ₦5,000 ⭐ Most Popular</b><p>1,000 mails • Valid for 7 days</p>
+      <button onclick="payWithPaystack('Weekly',500000,1000)">Pay ₦5,000 with Paystack</button>
     </div>
     <div class="plan">
-      <b>Pro — ₦10,000 / month</b><p>10,000 emails / month • All features • WhatsApp support</p>
-      <button onclick="payWithPaystack('Pro',1000000,10000)">Pay ₦10,000 with Paystack</button>
+      <b>MONTHLY — ₦25,000</b><p>5,000 mails • Valid for 30 days</p>
+      <button onclick="payWithPaystack('Monthly',2500000,5000)">Pay ₦25,000 with Paystack</button>
+    </div>
+    <div class="plan" style="border-color:#ff9800;background:#fff8e1">
+      <b>YEARLY — ₦100,000 👑</b><p>Unlimited mails • Valid for 12 months / 1 Year • Best for big shops</p>
+      <button onclick="payWithPaystack('Yearly',10000000,1000000)" style="background:#ff9800">Pay ₦100,000 with Paystack</button>
     </div>
     <button class="secondary" onclick="backToMain()">← Back to App</button>
     <p id="subMsg"></p>
     <p style="font-size:11px;text-align:center">Test Mode: Use test card 4084 0840 8408 4080, any future date, any CVV</p>
   </div>
 </div>
-
 </div>
 <script>
 const SUPABASE_URL='https://kgsmotaqcxwkwqfijyof.supabase.co';
 const SUPABASE_KEY='sb_publishable_azXjTjW8oJFpNRri1ZmoFw_bglvYlkF';
 const SITE_URL='https://lipedeabigail15-code.github.io/Shopmail/';
-const PAYSTACK_KEY='pk_test_72699e22768730552fbe1f0a60abf0e';
+const PAYSTACK_KEY='pk_test_72699e22768730552fbe1f0a60abf0e51bdc2b1a';
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let mode='signup';
 let subs=JSON.parse(localStorage.getItem('shopmail_subs')||'[]');
 let credits=parseInt(localStorage.getItem('shopmail_credits')||'50');
-
+let isUnlimited=localStorage.getItem('shopmail_unlimited')==='yes';
 function show(id){['pageAuth','pageCheckMail','pageMain','pageSubscribe'].forEach(p=>document.getElementById(p).classList.add('hidden'));document.getElementById(id).classList.remove('hidden');}
 function switchTab(m){mode=m;document.getElementById('tabSignup').classList.toggle('active',m==='signup');document.getElementById('tabLogin').classList.toggle('active',m==='login');document.getElementById('signupFields').classList.toggle('hidden',m==='login');document.getElementById('authBtn').textContent=m==='signup'?'Create Account →':'Send Login Link →';}
 function backToAuth(){show('pageAuth');}
 function backToMain(){show('pageMain');}
-function showSubscribe(){document.getElementById('creditsSub').textContent=credits;if(credits<=0){document.getElementById('subTitle').textContent='You used your 50 free emails!';document.getElementById('subDesc').textContent='Upgrade to keep growing your shop.';}else{document.getElementById('subTitle').textContent='Upgrade to keep sending';document.getElementById('subDesc').textContent='Top up your emails anytime.';}show('pageSubscribe');}
-function updateCredits(){document.getElementById('creditsText').textContent=credits;document.getElementById('creditsSub').textContent=credits;}
+function showSubscribe(){document.getElementById('creditsSub').textContent=isUnlimited?'Unlimited':credits;if(!isUnlimited&&credits<=0){document.getElementById('subTitle').textContent='You used your 50 free emails!';document.getElementById('subDesc').textContent='Upgrade to keep growing your shop.';}else{document.getElementById('subTitle').textContent='Choose Your Plan';document.getElementById('subDesc').textContent='Pick a plan to keep sending.';}show('pageSubscribe');}
+function updateCredits(){
+  document.getElementById('creditsText').textContent=isUnlimited?'Unlimited ♾️':credits;
+  document.getElementById('creditsSub').textContent=isUnlimited?'Unlimited':credits;
+  const plan=localStorage.getItem('shopmail_plan')||'';
+  document.getElementById('planLabel').textContent=plan?('• '+plan+' Plan'):'';
+}
 async function sendLink(){
   const email=document.getElementById('authEmail').value.trim();
   const name=document.getElementById('signupName').value.trim();
@@ -154,36 +172,55 @@ async function checkUser(){
     const shop=localStorage.getItem('shopmail_shop')||'';
     document.getElementById('userName').textContent=name;
     document.getElementById('shopLabel').textContent=shop?('Shop: '+shop):('Logged in as '+session.user.email);
-    if(credits<=0) show('pageSubscribe'); else show('pageMain');
+    const savedReply=localStorage.getItem('shopmail_replyto');
+    if(savedReply) document.getElementById('replyTo').value=savedReply;
+    else document.getElementById('replyTo').value=session.user.email;
+    if(!isUnlimited&&credits<=0) show('pageSubscribe'); else show('pageMain');
     updateCredits();renderSubs();
   }else show('pageAuth');
 }
 supabaseClient.auth.onAuthStateChange((_e,s)=>{if(s) checkUser();});
 checkUser();
 async function logout(){await supabaseClient.auth.signOut();location.reload();}
-function renderSubs(){document.getElementById('count').textContent=subs.length;document.getElementById('subList').innerHTML=subs.map((s,i)=>`<div class="sub"><span>${s}</span><span style="cursor:pointer" onclick="removeSub(${i})">✕</span></div>`).join('')||'<p>No subscribers yet</p>';}
-function addSub(){const v=document.getElementById('newSub').value.trim();if(!v||!v.includes('@'))return alert('Enter valid email');if(subs.includes(v))return alert('Already added');subs.push(v);localStorage.setItem('shopmail_subs',JSON.stringify(subs));document.getElementById('newSub').value='';renderSubs();}
-function removeSub(i){subs.splice(i,1);localStorage.setItem('shopmail_subs',JSON.stringify(subs));renderSubs();}
+function renderSubs(){document.getElementById('count').textContent=subs.length;document.getElementById('subList').innerHTML=subs.slice().reverse().map((s)=>`<div class="sub"><span>${s}</span><span style="cursor:pointer" onclick="removeSubByEmail('${s}')">✕</span></div>`).join('')||'<p>No subscribers yet</p>';}
+function addSub(){const v=document.getElementById('newSub').value.trim().toLowerCase();if(!v||!v.includes('@'))return alert('Enter valid email');if(subs.includes(v))return alert('Already added');subs.push(v);localStorage.setItem('shopmail_subs',JSON.stringify(subs));document.getElementById('newSub').value='';renderSubs();}
+function removeSubByEmail(email){subs=subs.filter(s=>s!==email);localStorage.setItem('shopmail_subs',JSON.stringify(subs));renderSubs();}
+function clearSubs(){if(!confirm('Clear all '+subs.length+' subscribers?'))return;subs=[];localStorage.setItem('shopmail_subs',JSON.stringify(subs));renderSubs();}
+function addBulk(){
+  const raw=document.getElementById('bulkEmails').value;
+  if(!raw.trim()){document.getElementById('bulkMsg').textContent='Paste emails first';return;}
+  const parts=raw.split(/[\n,;\s]+/).map(e=>e.trim().toLowerCase()).filter(e=>e.includes('@')&&e.includes('.'));
+  let added=0, dup=0;
+  parts.forEach(e=>{if(!subs.includes(e)){subs.push(e);added++;}else dup++;});
+  localStorage.setItem('shopmail_subs',JSON.stringify(subs));
+  document.getElementById('bulkEmails').value='';
+  document.getElementById('bulkMsg').textContent='✅ Added '+added+' new emails. '+dup+' duplicates skipped. Total now: '+subs.length;
+  renderSubs();
+}
 async function sendPromo(){
-  if(credits<=0){showSubscribe();return;}
+  if(!isUnlimited&&credits<=0){showSubscribe();return;}
   const shop=localStorage.getItem('shopmail_shop')||document.getElementById('userName').textContent;
   const {data:{user}}=await supabaseClient.auth.getUser();
   const from=user?user.email:'';
+  const replyTo=document.getElementById('replyTo').value.trim()||from;
+  localStorage.setItem('shopmail_replyto',replyTo);
   const subject=document.getElementById('subject').value.trim();
   const message=document.getElementById('message').value.trim();
   const ctaText=document.getElementById('ctaText').value.trim()||'Shop Now';
   const ctaUrl=document.getElementById('ctaUrl').value.trim()||'https://example.com';
   const msg=document.getElementById('sendMsg');
   if(!subject||!message){msg.innerHTML='<div class="error">Fill subject and message</div>';return;}
+  if(!replyTo||!replyTo.includes('@')){msg.innerHTML='<div class="error">Enter a valid Reply-To email</div>';return;}
   if(subs.length===0){msg.innerHTML='<div class="error">Add at least 1 subscriber</div>';return;}
-  if(subs.length>credits){msg.innerHTML='<div class="error">You only have '+credits+' emails left. You tried to send to '+subs.length+'.</div>';return;}
+  if(!isUnlimited&&subs.length>credits){msg.innerHTML='<div class="error">You only have '+credits+' emails left. You tried to send to '+subs.length+'.</div>';return;}
   document.getElementById('sendBtn').disabled=true;document.getElementById('sendBtn').textContent='Sending...';
   try{
-    const res=await fetch('https://kgsmotaqcxwkwqfijyof.supabase.co/functions/v1/send-promo',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({shop_name:shop,from_email:from,subject,message,cta_text:ctaText,cta_url:ctaUrl,recipients:subs})});
+    const res=await fetch('https://kgsmotaqcxwkwqfijyof.supabase.co/functions/v1/send-promo',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({shop_name:shop,from_email:from,reply_to:replyTo,subject,message,cta_text:ctaText,cta_url:ctaUrl,recipients:subs})});
     const data=await res.json();if(!res.ok)throw new Error(data.error||'Failed');
-    credits-=subs.length;localStorage.setItem('shopmail_credits',credits);updateCredits();
-    msg.innerHTML='<div class="success">✅ Sent to '+subs.length+' people! You have '+credits+' left.</div>';
-    if(credits<=0) setTimeout(()=>showSubscribe(),1500);
+    if(!isUnlimited){credits-=subs.length;localStorage.setItem('shopmail_credits',credits);}
+    updateCredits();
+    msg.innerHTML='<div class="success">✅ Sent to '+subs.length+' people! Replies will go to '+replyTo+'.'+(isUnlimited?'':' You have '+credits+' left.')+'</div>';
+    if(!isUnlimited&&credits<=0) setTimeout(()=>showSubscribe(),1500);
   }catch(e){msg.innerHTML='<div class="error">❌ '+e.message+'</div>';}
   document.getElementById('sendBtn').disabled=false;document.getElementById('sendBtn').textContent='SEND TO ALL →';
 }
@@ -199,11 +236,11 @@ async function payWithPaystack(plan, amountKobo, emailsToAdd){
     ref: 'SHOPMAIL-'+Math.floor(Math.random()*1000000000),
     metadata:{ custom_fields:[{display_name:'Plan',variable_name:'plan',value:plan}] },
     callback:function(response){
-      credits+=emailsToAdd;
-      localStorage.setItem('shopmail_credits',credits);
+      if(plan==='Yearly'){isUnlimited=true;localStorage.setItem('shopmail_unlimited','yes');}
+      else{credits+=emailsToAdd;localStorage.setItem('shopmail_credits',credits);}
       localStorage.setItem('shopmail_plan',plan);
       updateCredits();
-      document.getElementById('subMsg').innerHTML='<div class="success">✅ Payment successful! '+emailsToAdd+' emails added. Ref: '+response.reference+'</div>';
+      document.getElementById('subMsg').innerHTML='<div class="success">✅ Payment successful! '+(plan==='Yearly'?'Yearly Unlimited activated for 1 Year!':' '+emailsToAdd+' emails added.')+' Ref: '+response.reference+'</div>';
       setTimeout(()=>{show('pageMain');},1800);
     },
     onClose:function(){document.getElementById('subMsg').innerHTML='<div class="error">Payment cancelled. Try again.</div>';}
