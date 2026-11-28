@@ -215,8 +215,10 @@ async function sendPromo(){
   if(!isUnlimited&&subs.length>credits){msg.innerHTML='<div class="error">You only have '+credits+' emails left. You tried to send to '+subs.length+'.</div>';return;}
   document.getElementById('sendBtn').disabled=true;document.getElementById('sendBtn').textContent='Sending...';
   try{
-    const res=await fetch('https://kgsmotaqcxwkwqfijyof.supabase.co/functions/v1/send-promo',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({shop_name:shop,from_email:from,reply_to:replyTo,subject,message,cta_text:ctaText,cta_url:ctaUrl,recipients:subs})});
-    const data=await res.json();if(!res.ok)throw new Error(data.error||'Failed');
+    const {data:{session}}=await supabaseClient.auth.getSession();
+    const token=session?session.access_token:SUPABASE_KEY;
+    const res=await fetch('https://kgsmotaqcxwkwqfijyof.supabase.co/functions/v1/send-promo',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token,'apikey':SUPABASE_KEY},body:JSON.stringify({shop_name:shop,from_email:from,reply_to:replyTo,subject,message,cta_text:ctaText,cta_url:ctaUrl,recipients:subs})});
+    const data=await res.json();if(!res.ok)throw new Error(data.error||'Failed - '+res.status);
     if(!isUnlimited){credits-=subs.length;localStorage.setItem('shopmail_credits',credits);}
     updateCredits();
     msg.innerHTML='<div class="success">✅ Sent to '+subs.length+' people! Replies will go to '+replyTo+'.'+(isUnlimited?'':' You have '+credits+' left.')+'</div>';
