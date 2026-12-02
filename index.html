@@ -6,63 +6,63 @@
 <title>Shopmail</title>
 <style>
   *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
-  body{background:#f6f7fb;padding:15px}
-  .wrap{max-width:520px;margin:0 auto}
-  .card{background:white;border-radius:16px;padding:20px;margin-bottom:15px;box-shadow:0 2px 10px rgba(0,0,0,0.05)}
-  /* AUTH */
-  .auth-card{padding:28px 22px}
-  .logo{background:#eef0ff;color:#5b5bd6;font-weight:bold;padding:6px 12px;border-radius:20px;font-size:13px;display:inline-block}
-  .auth-card h1{font-size:28px;line-height:1.2;margin:18px 0 10px}
-  .auth-card .intro{color:#666;font-size:15px;line-height:1.5;margin-bottom:18px}
-  .tabs{display:flex;background:#f1f1f1;border-radius:12px;padding:4px;margin-bottom:18px}
-  .tabs button{flex:1;border:none;padding:12px;border-radius:10px;font-weight:bold;cursor:pointer;background:transparent;font-size:15px}
+  body{background:#f6f7fb;padding:20px}
+  .wrap{max-width:680px;margin:0 auto}
+  .card{background:white;border-radius:20px;padding:32px;margin-bottom:20px;box-shadow:0 2px 12px rgba(0,0,0,0.05)}
+  .auth-card{padding:36px 32px}
+  .logo{background:#eef0ff;color:#5b5bd6;font-weight:bold;padding:8px 14px;border-radius:20px;font-size:14px;display:inline-block}
+  .auth-card h1{font-size:32px;line-height:1.2;margin:20px 0 12px}
+  .auth-card .intro{color:#666;font-size:17px;line-height:1.5;margin-bottom:20px}
+  .tabs{display:flex;background:#f1f1f1;border-radius:14px;padding:5px;margin-bottom:20px}
+  .tabs button{flex:1;border:none;padding:14px;border-radius:11px;font-weight:bold;cursor:pointer;background:transparent;font-size:16px}
   .tabs button.active{background:white;box-shadow:0 1px 4px rgba(0,0,0,0.1)}
-  .auth-card input{padding:14px;border:1px solid #ddd;border-radius:12px;font-size:14px;width:100%;margin-bottom:12px;outline:none}
-  .create{background:#6c63ff;color:white;border:none;padding:16px;border-radius:12px;width:100%;font-weight:bold;cursor:pointer;font-size:16px}
-  .magic{color:#666;font-size:13px;margin-top:14px}
-  /* APP */
+  .auth-card input{padding:17px;border:1px solid #ddd;border-radius:14px;font-size:16px;width:100%;margin-bottom:14px;outline:none}
+  .create{background:#6c63ff;color:white;border:none;padding:18px;border-radius:14px;width:100%;font-weight:bold;cursor:pointer;font-size:17px}
+  .magic{color:#666;font-size:14px;margin-top:14px}
   .top{display:flex;justify-content:space-between;align-items:center}
-  .logout{background:#f1f1f1;border:none;padding:8px 14px;border-radius:20px;font-weight:bold;cursor:pointer}
-  h1{font-size:22px;margin:15px 0 5px}
-  .email{color:#777;font-size:14px}
-  .left{background:#fff3c4;text-align:center;padding:12px;border-radius:12px;font-weight:bold;font-size:14px;margin-bottom:15px}
-  h2{font-size:19px;margin-bottom:6px}
-  .sub{color:#888;font-size:13px;margin-bottom:15px}
-  .row{display:flex;gap:10px}
-  .row input,textarea{padding:13px;border:1px solid #ddd;border-radius:12px;font-size:14px;outline:none;width:100%}
-  .add{background:#5b5bd6;color:white;border:none;padding:13px 22px;border-radius:12px;font-weight:bold;cursor:pointer}
-  .bulk{font-size:13px;font-weight:bold;margin:18px 0 8px}
-  textarea{height:120px;resize:vertical}
-  .btn-row{display:flex;gap:10px;margin-top:10px}
-  .btn-row button{flex:1;padding:12px;border:none;border-radius:12px;font-weight:bold;cursor:pointer}
+  .logout{background:#f1f1f1;border:none;padding:10px 18px;border-radius:20px;font-weight:bold;cursor:pointer;font-size:14px}
+  h1{font-size:24px;margin:18px 0 6px}
+  .email{color:#777;font-size:15px}
+  .left{background:#fff3c4;text-align:center;padding:14px;border-radius:14px;font-weight:bold;font-size:15px;margin-bottom:20px}
+  h2{font-size:22px;margin-bottom:8px}
+  .sub{color:#888;font-size:15px;margin-bottom:20px}
+  .row{display:flex;gap:12px}
+  .row input,textarea{padding:17px;border:1px solid #ddd;border-radius:14px;font-size:16px;outline:none;width:100%}
+  .add{background:#5b5bd6;color:white;border:none;padding:17px 32px;border-radius:14px;font-weight:bold;cursor:pointer;font-size:16px}
+  .bulk{font-size:15px;font-weight:bold;margin:22px 0 10px}
+  textarea{height:165px;resize:vertical}
+  .btn-row{display:flex;gap:12px;margin-top:14px}
+  .btn-row button{flex:1;padding:15px;border:none;border-radius:14px;font-weight:bold;cursor:pointer;font-size:15px}
   .btn-add{background:#f1f1f1}
   .btn-clear{background:#f1f1f1;color:#d00}
-  .empty{color:#888;font-size:14px;margin-top:12px}
-  .list{margin-top:12px}
-  .item{background:#f8f8ff;padding:10px 12px;border-radius:10px;font-size:14px;margin-bottom:6px;display:flex;justify-content:space-between}
-  .item button{border:none;background:#ffe0e0;color:#c00;padding:4px 10px;border-radius:10px;cursor:pointer}
-  label{font-size:13px;font-weight:bold;display:block;margin:14px 0 6px}
-  .warn{font-size:12px;color:#888;margin-top:10px}
-  .send{background:#5b5bd6;color:white;border:none;padding:14px;border-radius:12px;width:100%;font-weight:bold;cursor:pointer;margin-top:15px;font-size:16px}
-  .view-plans{background:#eef0f2;border:none;padding:14px;border-radius:12px;width:100%;font-weight:bold;cursor:pointer;font-size:15px;margin-bottom:15px}
+  .empty{color:#888;font-size:16px;margin-top:18px}
+  .list{margin-top:14px}
+  .item{background:#f8f8ff;padding:13px 14px;border-radius:12px;font-size:16px;margin-bottom:8px;display:flex;justify-content:space-between}
+  .item button{border:none;background:#ffe0e0;color:#c00;padding:5px 12px;border-radius:10px;cursor:pointer}
+  label{font-size:14px;font-weight:bold;display:block;margin:18px 0 8px}
+  .warn{font-size:13px;color:#888;margin-top:12px}
+  .send{background:#6c5ce7;color:white;border:none;padding:17px;border-radius:14px;width:100%;font-weight:800;cursor:pointer;margin-top:20px;font-size:17px;text-align:center}
+  .view-plans{background:#eef0f2;border:none;padding:17px;border-radius:14px;width:100%;font-weight:800;cursor:pointer;font-size:16px;margin-bottom:20px;text-align:center}
   .pricing h2{text-align:center}
-  .pricing p{text-align:center;color:#888;font-size:13px;margin-bottom:15px}
-  .plan{border:1px solid #eee;border-radius:14px;padding:20px;margin-bottom:14px;background:white}
+  .pricing p{text-align:center;color:#888;font-size:14px;margin-bottom:18px}
+  .plan{border:1px solid #eee;border-radius:16px;padding:24px;margin-bottom:16px;background:white}
   .plan.pop{border:2px solid #6c63ff;background:#f8f8ff}
   .plan.year{border:2px solid #f5a623;background:#fff8e1}
-  .plan b{font-size:17px}
-  .plan small{color:#888;display:block;margin:10px 0 16px;font-size:14px}
-  .plan button{width:100%;background:#5b5bd6;color:white;border:none;padding:14px;border-radius:10px;font-weight:bold;cursor:pointer;font-size:15px}
+  .plan b{font-size:18px}
+  .plan small{color:#888;display:block;margin:12px 0 18px;font-size:15px}
+  .plan button{width:100%;background:#5b5bd6;color:white;border:none;padding:16px;border-radius:12px;font-weight:bold;cursor:pointer;font-size:16px}
   .plan.year button{background:#ff9f00}
-  .back{background:#eef0f2;border:none;padding:14px;border-radius:12px;width:100%;font-weight:bold;cursor:pointer;font-size:15px;margin-top:5px}
-  .footer{text-align:center;color:#aaa;font-size:12px;margin-top:10px}
+  .back{background:#eef0f2;border:none;padding:17px;border-radius:14px;width:100%;font-weight:bold;cursor:pointer;font-size:16px;margin-top:5px;text-align:center}
+  .footer{text-align:center;color:#aaa;font-size:13px;margin-top:10px}
   .hidden{display:none}
+  .compose input{padding:17px;font-size:16px}
+  .compose textarea{height:130px}
+  input::placeholder, textarea::placeholder{color:#999}
 </style>
 </head>
 <body>
 <div class="wrap">
 
-  <!-- ===== LOGIN / SIGNUP ===== -->
   <div class="card auth-card" id="authScreen">
     <div class="logo">✉️ SHOPMAIL</div>
     <h1>Grow your shop with email.</h1>
@@ -80,7 +80,6 @@
     <p class="magic">We'll send you a magic link. No password needed.</p>
   </div>
 
-  <!-- ===== APP ===== -->
   <div id="appScreen" class="hidden">
     <div class="card" id="appTop">
       <div class="top">
@@ -101,7 +100,7 @@
         <button class="add" onclick="addSingle()">Add</button>
       </div>
       <div class="bulk">📋 BULK ADD — Paste up to 1000 emails</div>
-      <textarea id="bulkText" placeholder="Paste emails here, one per line or separated by comma"></textarea>
+      <textarea id="bulkText" placeholder="Paste emails here, one per line or separated by comma:&#10;ada@gmail.com&#10;chidi@yahoo.com&#10;funke@gmail.com"></textarea>
       <div class="btn-row">
         <button class="btn-add" onclick="addBulk()">Add All Pasted Emails</button>
         <button class="btn-clear" onclick="clearAll()">Clear All</button>
@@ -110,19 +109,19 @@
       <div class="list" id="list"></div>
     </div>
 
-    <div class="card">
+    <div class="card compose">
       <h2>Compose Promo</h2>
       <label>Subject</label>
-      <input id="subject" value="HELLO">
+      <input id="subject" placeholder="Subject: e.g. 20% OFF This Weekend!">
       <label>Message</label>
-      <textarea id="message">hi my loves</textarea>
+      <textarea id="message" placeholder="Hi! We have a special offer for you..."></textarea>
       <label>Reply-To Email (Where replies go)</label>
-      <input id="replyTo" value="lipedeabigail15@gmail.com">
+      <input id="replyTo" placeholder="e.g. shopowner@gmail.com — replies go here, NOT to you">
       <div class="warn">⚠️ When customers click Reply, their reply goes to this Reply-To email.</div>
       <label>Button Text</label>
-      <input id="btnText" value="Shop Now">
+      <input id="btnText" placeholder="Shop Now">
       <label>Button Link</label>
-      <input id="btnLink" value="https://yourshop.com">
+      <input id="btnLink" placeholder="https://yourshop.com">
       <button class="send" onclick="sendPromo()">SEND TO ALL →</button>
     </div>
 
@@ -164,7 +163,6 @@ let mode = 'signup';
 let subscribers = [];
 let emailsLeft = 50;
 let isUnlimited = false;
-
 function switchTab(m){
   mode = m;
   document.getElementById('tabSignup').className = m==='signup'?'active':'';
@@ -185,7 +183,7 @@ function showApp(name, email){
   document.getElementById('appScreen').classList.remove('hidden');
   document.getElementById('hiName').innerText = name;
   document.getElementById('hiEmail').innerText = email;
-  document.getElementById('replyTo').value = email;
+  // DO NOT auto-fill Reply-To — keep placeholder visible like old app
   render();
 }
 function doLogout(){
@@ -193,10 +191,8 @@ function doLogout(){
   document.getElementById('appScreen').classList.add('hidden');
   document.getElementById('authScreen').classList.remove('hidden');
 }
-// Auto-login if saved
 let saved = localStorage.getItem('shopmail_user');
 if(saved){ try{ let u = JSON.parse(saved); showApp(u.name, u.email); }catch(e){} }
-
 function render(){
   document.getElementById('subCount').innerText = subscribers.length;
   document.getElementById('leftCount').innerText = isUnlimited ? 'Unlimited ♾️' : emailsLeft;
@@ -229,10 +225,7 @@ function sendPromo(){
     if(emailsLeft < subscribers.length){ alert('Not enough emails left. You have '+emailsLeft+' but '+subscribers.length+' subscribers.'); return; }
     emailsLeft -= subscribers.length;
   }
-  let subj = document.getElementById('subject').value;
-  let btnText = document.getElementById('btnText').value;
-  let btnLink = document.getElementById('btnLink').value;
-  alert('Promo sent to '+subscribers.length+' subscribers!\nSubject: '+subj+'\nButton: '+btnText+' -> '+btnLink+'\nEmails left: '+(isUnlimited?'Unlimited ♾️':emailsLeft));
+  alert('Promo sent to '+subscribers.length+' subscribers!\nEmails left: '+(isUnlimited?'Unlimited ♾️':emailsLeft));
   render();
 }
 function payWithPaystack(planName, amount){
