@@ -238,16 +238,44 @@ function addBulk(){
 }
 function clearAll(){ if(confirm('Clear all subscribers?')){ subscribers=[]; render(); } }
 function removeSub(i){ subscribers.splice(i,1); render(); }
-function sendPromo(){
+async function sendPromo(){
   if(subscribers.length===0){ alert('Add subscribers first'); return; }
   if(subscribers.length > MAX_MAILS){ alert('Maximum is 12,000 mails at once'); return; }
   if(!isUnlimited){
     if(emailsLeft<=0){ alert('No emails left. Please buy a plan.'); showPlans(); return; }
     if(emailsLeft < subscribers.length){ alert('Not enough emails left. You have '+emailsLeft+' but '+subscribers.length+' subscribers.'); showPlans(); return; }
-    emailsLeft -= subscribers.length;
   }
-  alert('Promo sent to '+subscribers.length+' subscribers!\nEmails left: '+(isUnlimited?'Unlimited ♾️':emailsLeft));
-  render();
+
+  let title = document.getElementById('subject').value.trim();
+  let message = document.getElementById('message').value.trim();
+  let replyEmail = document.getElementById('replyTo').value.trim();
+  let shop = document.getElementById('shopName').value.trim() || 'Shopmail';
+
+  if(!title || !message){ alert('Enter subject and message'); return; }
+
+  try {
+    alert('Sending... please wait');
+    let res = await fetch('/api/send', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        shop: shop,
+        replyEmail: replyEmail,
+        title: title,
+        message: message,
+        emails: subscribers
+      })
+    });
+
+    let data = await res.json();
+    if(!res.ok){ alert('Failed: ' + (data.error || 'Unknown error')); return; }
+
+    if(!isUnlimited){ emailsLeft -= subscribers.length; }
+    alert('Promo sent to '+subscribers.length+' subscribers!\nEmails left: '+(isUnlimited?'Unlimited ♾️':emailsLeft));
+    render();
+  } catch(e) {
+    alert('Network error: ' + e.message);
+  }
 }
 function payWithPaystack(planName, amount){
   var email = prompt("Enter your email to continue:");
