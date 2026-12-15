@@ -189,15 +189,33 @@ function switchTab(m){
   document.getElementById('signupFields').style.display = m==='signup'?'block':'none';
   document.getElementById('authBtn').innerText = m==='signup' ? 'Create Account →' : 'Login →';
 }
-function doAuth(){
-  let email = document.getElementById('authEmail').value.trim();
-  let name = document.getElementById('yourName').value.trim() || email.split('@')[0] || 'lipedeabigail15';
-  if(!email || !email.includes('@')){ alert('Enter valid email'); return; }
-  localStorage.setItem('shopmail_user', JSON.stringify({name:name, email:email}));
-  showApp(name, email);
-  alert(mode==='signup' ? 'Welcome! You have 100 free emails 🎁' : 'Welcome back!');
+async function doAuth() {
+  const email = document.getElementById('authEmail').value.trim();
+  if (!email || !email.includes('@')) { toast('Enter a valid email'); return; }
+  toast('Sending login link...');
+  const r = await fetch('/api/auth', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email })
+  });
+  if (r.ok) toast('Check your email for the login link');
+  else toast('Could not send link, try again');
 }
-function showApp(name, email){
+
+// Handle magic link when user clicks it in email
+(async () => {
+  const token = new URLSearchParams(location.search).get('token');
+  if (!token) return;
+  const r = await fetch('/api/auth?token=' + encodeURIComponent(token));
+  if (!r.ok) { toast('Link expired, request a new one'); return; }
+  const { email } = await r.json();
+  state.user = email;
+  localStorage.setItem('sm_user', email);
+  history.replaceState({}, '', '/');
+  enterApp();
+  toast('Welcome to Shopmail');
+})();
+ function showApp(name, email){
   document.getElementById('authScreen').classList.add('hidden');
   document.getElementById('appScreen').classList.remove('hidden');
   hidePlans();
