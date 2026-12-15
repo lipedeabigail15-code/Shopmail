@@ -222,10 +222,10 @@ function toast(msg) {
   const r = await fetch('/api/auth?token=' + encodeURIComponent(token));
   if (!r.ok) { toast('Link expired, request a new one'); return; }
   const { email } = await r.json();
-  state.user = email;
-  localStorage.setItem('sm_user', email);
-  history.replaceState({}, '', '/');
-  enterApp();
+     let name = localStorage.getItem('sm_name') || email.split('@')[0];
+    localStorage.setItem('shopmail_user', JSON.stringify({ name, email }));
+    history.replaceState({}, '', '/');
+    showApp(name, email);
   toast('Welcome to Shopmail');
 })();
  function showApp(name, email){
