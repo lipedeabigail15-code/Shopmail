@@ -288,7 +288,6 @@ async function sendPromo(){
   if(!title || !message){ alert('Enter subject and message'); return; }
 
   try {
-    alert('Sending... please wait');
     let res = await fetch('/api/send', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
