@@ -284,8 +284,7 @@ async function sendPromo(){
   let title = document.getElementById('subject').value.trim();
   let message = document.getElementById('message').value.trim();
   let replyEmail = document.getElementById('replyTo').value.trim();
-  let shop = document.getElementById('shopName').value.trim() || 'Shopmail';
-
+  let shop = localStorage.getItem('sm_shop') || document.getElementById('shopName').value.trim() || 'Shopmail';
   if(!title || !message){ alert('Enter subject and message'); return; }
 
   try {
