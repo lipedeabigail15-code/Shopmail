@@ -77,7 +77,10 @@
       <input id="shopName" placeholder="Shop Name e.g. Ada's Boutique">
     </div>
     <input id="authEmail" type="email" placeholder="Email address">
-   <input id="authPassword" type="password" placeholder="Password (if you set one)">
+  <div style="position:relative">
+  <input id="authPassword" type="password" placeholder="Password (if you set one)" style="width:100%;padding-right:40px">
+  <span onclick="togglePass()" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);cursor:pointer;font-size:18px">👁️</span>
+</div>
 <button class="create" id="authBtn" onclick="doAuth()">Create Account</button>
 <p class="magic" id="magicText">We'll send you a magic link to verify your email. Then you'll set your password.</p>
   </div>
@@ -222,6 +225,11 @@ function switchTab(m){
   document.getElementById('authPassword').style.display = m=='login'?'block':'none';
   document.getElementById('magicText').style.display = m=='signup'?'block':'none';
   document.getElementById('authBtn').innerText = m=='signup' ? 'Create Account' : 'Login';
+} 
+
+function togglePass(){
+  let p = document.getElementById('authPassword');
+  p.type = p.type === 'password' ? 'text' : 'password';
 }
 function toast(msg) {
   let t = document.getElementById('toast');
