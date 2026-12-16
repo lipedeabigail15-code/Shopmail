@@ -261,7 +261,7 @@ async function doAuth() {
     if (savedPw === btoa(pw)) {
       localStorage.setItem('shopmail_session', JSON.stringify({ name: localStorage.getItem('sm_name') || email.split('@')[0], email, exp: Date.now() + 3*60*60*1000 }));
       toast('Logged in!');
-      // add your redirect to dashboard here if you have one
+setTimeout(() => { window.location.reload(); }, 500);
     } else {
       toast('Wrong password');
     }
