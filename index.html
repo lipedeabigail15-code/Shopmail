@@ -233,6 +233,19 @@ function toast(msg) {
   toast('Welcome to Shopmail');
 })();
  function showApp(name, email){
+  // Save session - expires after 3 hours
+  localStorage.setItem('shopmail_session', JSON.stringify({
+    email: email,
+    name: name,
+    exp: Date.now() + 3 * 60 * 60 * 1000
+  }));
+
+  // Auto logout after 3 hours even if they don't refresh
+  setTimeout(() => {
+    localStorage.removeItem('shopmail_session');
+    alert('Session expired. Please log in again.');
+    location.reload();
+  }, 3 * 60 * 60 * 1000);
   document.getElementById('authScreen').classList.add('hidden');
   document.getElementById('appScreen').classList.remove('hidden');
   hidePlans();
