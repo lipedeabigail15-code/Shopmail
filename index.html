@@ -166,6 +166,20 @@
 
 <script src="https://js.paystack.co/v1/inline.js"></script>
 <script>
+ // Check session on load - expire after 3 hours
+const savedSession = JSON.parse(localStorage.getItem('shopmail_session') || 'null');
+if(savedSession){
+  if(Date.now() > savedSession.exp){
+    localStorage.removeItem('shopmail_session');
+  } else {
+    showApp(savedSession.name || '', savedSession.email);
+    setTimeout(() => {
+      localStorage.removeItem('shopmail_session');
+      alert('Session expired. Please log in again.');
+      location.reload();
+    }, savedSession.exp - Date.now());
+  }
+}
 let mode = 'signup';
 let subscribers = [];
 let emailsLeft = 100;
