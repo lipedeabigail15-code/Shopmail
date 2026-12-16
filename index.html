@@ -244,13 +244,31 @@ function toast(msg) {
   clearTimeout(t._h);
   t._h = setTimeout(() => t.style.display = 'none', 4000);
 }
- async function doAuth() {
+async function doAuth() {
   const email = document.getElementById('authEmail').value.trim();
-   const nm = document.getElementById('yourName').value.trim();
+  const nm = document.getElementById('yourName').value.trim();
   const shop = document.getElementById('shopName').value.trim();
   if (nm) localStorage.setItem('sm_name', nm);
   if (shop) localStorage.setItem('sm_shop', shop);
   if (!email || !email.includes('@')) { toast('Enter a valid email'); return; }
+
+  // --- LOGIN: check password from localStorage, NO magic link ---
+  if (authMode === 'login') {
+    const pw = document.getElementById('authPassword').value;
+    if (!pw) { toast('Enter your password'); return; }
+    let savedPw = localStorage.getItem('pw_' + email);
+    if (!savedPw) { toast('No password set yet. Signup with magic link once to set it.'); return; }
+    if (savedPw === btoa(pw)) {
+      localStorage.setItem('shopmail_session', JSON.stringify({ name: localStorage.getItem('sm_name') || email.split('@')[0], email, exp: Date.now() + 3*60*60*1000 }));
+      toast('Logged in!');
+      // add your redirect to dashboard here if you have one
+    } else {
+      toast('Wrong password');
+    }
+    return;
+  }
+
+  // --- SIGNUP: magic link as before ---
   toast('Sending login link...');
   const r = await fetch('/api/auth', {
     method: 'POST',
