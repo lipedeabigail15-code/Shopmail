@@ -171,6 +171,12 @@
 
 <script src="https://js.paystack.co/v1/inline.js"></script>
 <script>
+ let mode = 'signup';
+let authMode = 'signup';
+let subscribers = [];
+let emailsLeft = 100;
+let isUnlimited = false;
+const MAX_MAILS = 12000;
  // Check session on load - expire after 3 hours
 const savedSession = JSON.parse(localStorage.getItem('shopmail_session') || 'null');
 if(savedSession){
@@ -199,12 +205,6 @@ if(savedSession){
     alert('Wrong password');
   }
 }
-let mode = 'signup';
-let authMode = 'signup';
-let subscribers = [];
-let emailsLeft = 100;
-let isUnlimited = false;
-const MAX_MAILS = 12000;
 
 function showPlans(){
   document.getElementById('mainContent').classList.add('hidden');
@@ -225,7 +225,7 @@ function switchTab(m){
   document.getElementById('authPassword').style.display = m=='login'?'block':'none';
   document.getElementById('magicText').style.display = m=='signup'?'block':'none';
   document.getElementById('authBtn').innerText = m=='signup' ? 'Create Account' : 'Login';
-} 
+}
 
 function togglePass(){
   let p = document.getElementById('authPassword');
