@@ -78,9 +78,8 @@
     </div>
     <input id="authEmail" type="email" placeholder="Email address">
    <input id="authPassword" type="password" placeholder="Password (if you set one)">
-<button class="create" onclick="loginWithPassword()" style="background:#222;margin-top:8px">Login with Password</button>
-    <button class="create" id="authBtn" onclick="doAuth()">Create Account →</button>
-    <p class="magic">We'll send you a magic link. No password needed.</p>
+<button class="create" id="authBtn" onclick="doAuth()">Create Account</button>
+<p class="magic" id="magicText">We'll send you a magic link to verify your email. Then you'll set your password.</p>
   </div>
 
   <div id="appScreen" class="hidden">
@@ -198,6 +197,7 @@ if(savedSession){
   }
 }
 let mode = 'signup';
+let authMode = 'signup';
 let subscribers = [];
 let emailsLeft = 100;
 let isUnlimited = false;
@@ -215,10 +215,13 @@ function hidePlans(){
 }
 function switchTab(m){
   mode = m;
-  document.getElementById('tabSignup').className = m==='signup'?'active':'';
-  document.getElementById('tabLogin').className = m==='login'?'active':'';
-  document.getElementById('signupFields').style.display = m==='signup'?'block':'none';
-  document.getElementById('authBtn').innerText = m==='signup' ? 'Create Account →' : 'Login →';
+  authMode = m;
+  document.getElementById('tabSignup').className = m=='signup'?'active':'';
+  document.getElementById('tabLogin').className = m=='login'?'active':'';
+  document.getElementById('signupFields').style.display = m=='signup'?'block':'none';
+  document.getElementById('authPassword').style.display = m=='login'?'block':'none';
+  document.getElementById('magicText').style.display = m=='signup'?'block':'none';
+  document.getElementById('authBtn').innerText = m=='signup' ? 'Create Account' : 'Login';
 }
 function toast(msg) {
   let t = document.getElementById('toast');
