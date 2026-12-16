@@ -76,6 +76,8 @@
       <input id="shopName" placeholder="Shop Name e.g. Ada's Boutique">
     </div>
     <input id="authEmail" type="email" placeholder="Email address">
+   <input id="authPassword" type="password" placeholder="Password (if you set one)">
+<button class="create" onclick="loginWithPassword()" style="background:#222;margin-top:8px">Login with Password</button>
     <button class="create" id="authBtn" onclick="doAuth()">Create Account →</button>
     <p class="magic">We'll send you a magic link. No password needed.</p>
   </div>
@@ -180,6 +182,20 @@ if(savedSession){
     }, savedSession.exp - Date.now());
   }
 }
+ function loginWithPassword(){
+  let email = document.getElementById('authEmail').value.trim().toLowerCase();
+  let pw = document.getElementById('authPassword').value;
+  let savedPw = localStorage.getItem('pw_' + email);
+  if(!email || !pw){ alert('Enter email and password'); return; }
+  if(!savedPw){ alert('No password set for this email. Use magic link first.'); return; }
+  if(btoa(pw) === savedPw){
+    let name = email.split('@')[0];
+    localStorage.setItem('shopmail_session', JSON.stringify({ name, email, exp: Date.now() + 3*60*60*1000 }));
+    showApp(name, email);
+  } else {
+    alert('Wrong password');
+  }
+}
 let mode = 'signup';
 let subscribers = [];
 let emailsLeft = 100;
@@ -241,7 +257,16 @@ function toast(msg) {
   if (!r.ok) { toast('Link expired, request a new one'); return; }
   const { email } = await r.json();
      let name = localStorage.getItem('sm_name') || email.split('@')[0];
-    localStorage.setItem('shopmail_user', JSON.stringify({ name, email }));
+    localStorage.setItem('shopmail_session', JSON.stringify({ name, email, exp: Date.now() + 3*60*60*1000 }));
+// Ask to set password if they don't have one yet
+let savedPw = localStorage.getItem('pw_' + email);
+if(!savedPw){
+  let newPw = prompt('Set a password for next time (so you can login without email link):');
+  if(newPw && newPw.length >= 4){
+    localStorage.setItem('pw_' + email, btoa(newPw));
+    alert('Password saved! Next time you can login with email + password.');
+  }
+}
     history.replaceState({}, '', '/');
     showApp(name, email);
   toast('Welcome to Shopmail');
@@ -269,12 +294,12 @@ function toast(msg) {
 }
 function doLogout(){
   localStorage.removeItem('shopmail_user');
+ localStorage.removeItem('shopmail_session');
   document.getElementById('appScreen').classList.add('hidden');
   document.getElementById('authScreen').classList.remove('hidden');
 }
-let saved = localStorage.getItem('shopmail_user');
-if(saved){ try{ let u = JSON.parse(saved); showApp(u.name, u.email); }catch(e){} }
 function render(){
+
   document.getElementById('subCount').innerText = subscribers.length;
   document.getElementById('leftCount').innerText = isUnlimited ? 'Unlimited ♾️' : emailsLeft;
   document.getElementById('emptyMsg').style.display = subscribers.length===0 ? 'block' : 'none';
