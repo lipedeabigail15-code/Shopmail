@@ -169,7 +169,7 @@
 <script>
  let mode = 'signup';
 let authMode = 'signup';
-let subscribers = [];
+let subscribers = JSON.parse(localStorage.getItem('shopmail_subscribers') || '[]');
 let _savedCredits = JSON.parse(localStorage.getItem('shopmail_credits') || localStorage.getItem('shopmail_session') || '{}');
 if(_savedCredits.planExpires && Date.now() > _savedCredits.planExpires){ _savedCredits.emailsLeft = 0; _savedCredits.isUnlimited = false; }
 let emailsLeft = (typeof _savedCredits.emailsLeft === 'number' ? _savedCredits.emailsLeft : 100);
@@ -343,7 +343,8 @@ function addSingle(){
   if(!v || !v.includes('@')){ alert('Enter valid email'); return; }
   if(subscribers.length >= MAX_MAILS){ alert('Maximum is 12,000 emails'); return; }
   if(subscribers.includes(v)){ alert('Already added'); return; }
-  subscribers.push(v);
+subscribers.push(v);
+localStorage.setItem('shopmail_subscribers', JSON.stringify(subscribers));
   document.getElementById('singleEmail').value='';
   render();
 }
@@ -352,6 +353,7 @@ function addBulk(){
   let parts = txt.split(/[\n,; ]+/).map(s=>s.trim()).filter(s=>s.includes('@'));
   let added = 0;
   parts.forEach(e=>{ if(!subscribers.includes(e) && subscribers.length < MAX_MAILS){ subscribers.push(e); added++; } });
+ localStorage.setItem('shopmail_subscribers', JSON.stringify(subscribers));
   document.getElementById('bulkText').value='';
   alert(added + ' emails added!');
   render();
