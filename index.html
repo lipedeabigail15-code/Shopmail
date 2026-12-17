@@ -170,7 +170,11 @@
  let mode = 'signup';
 let authMode = 'signup';
 let subscribers = [];
-let emailsLeft = 100;
+let _savedCredits = JSON.parse(localStorage.getItem('shopmail_session') || '{}');
+if(_savedCredits.planExpires && Date.now() > _savedCredits.planExpires){ _savedCredits.emailsLeft = 0; _savedCredits.isUnlimited = false; }
+let emailsLeft = (typeof _savedCredits.emailsLeft === 'number' ? _savedCredits.emailsLeft : 100);
+let isUnlimited = _savedCredits.isUnlimited || false;
+let emailsLeft = (typeof _savedCredits.emailsLeft === 'number' ? _savedCredits.emailsLeft : 100);
 let isUnlimited = false;
 const MAX_MAILS = 12000;
  // Check session on load - expire after 3 hours
@@ -380,7 +384,9 @@ async function sendPromo(){
 
     let data = await res.json();
     if(!res.ok){ alert('Failed: ' + (data.error || 'Unknown error')); return; }
-
+let _s = JSON.parse(localStorage.getItem('shopmail_session') || '{}');
+_s.emailsLeft = emailsLeft;
+localStorage.setItem('shopmail_session', JSON.stringify(_s));
     if(!isUnlimited){ emailsLeft -= subscribers.length; }
     const toast = document.createElement('div');
 toast.textContent = `Promo sent to ${subscribers.length} subscribers\nEmails left: ${isUnlimited ? 'Unlimited' : emailsLeft}`;
@@ -407,6 +413,12 @@ function payWithPaystack(planName, amount){
       let add = planName==='Daily'?200: planName==='Weekly'?1000: planName==='Monthly'?12000:0;
       if(planName==='Yearly'){ isUnlimited = true; }
       else { emailsLeft += add; }
+     let _s2 = JSON.parse(localStorage.getItem('shopmail_session') || '{}');
+_s2.emailsLeft = emailsLeft;
+_s2.isUnlimited = isUnlimited;
+let _days = planName=='Daily'?1: planName=='Weekly'?7: planName=='Monthly'?30: planName=='Yearly'?365:0;
+_s2.planExpires = Date.now() + _days*24*60*60*1000;
+localStorage.setItem('shopmail_session', JSON.stringify(_s2));
       render();
       hidePlans();
       alert('Payment successful! Plan: '+planName+'\nRef: '+response.reference+'\n'+(planName==='Yearly' ? 'You now have UNLIMITED mails!' : '+'+add+' emails added. Total left: '+emailsLeft));
