@@ -355,7 +355,6 @@ function addBulk(){
   parts.forEach(e=>{ if(!subscribers.includes(e) && subscribers.length < MAX_MAILS){ subscribers.push(e); added++; } });
  localStorage.setItem('shopmail_subscribers', JSON.stringify(subscribers));
   document.getElementById('bulkText').value='';
-  alert(added + ' emails added!');
   render();
 }
 function clearAll(){ if(confirm('Clear all subscribers?')){ subscribers=[]; render(); } }
