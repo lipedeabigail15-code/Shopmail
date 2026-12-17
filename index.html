@@ -393,8 +393,9 @@ setTimeout(() => toast.remove(), 3000);
   }
 }
 function payWithPaystack(planName, amount){
-  var email = prompt("Enter your email to continue:");
-  if(!email) return;
+  var savedUser = JSON.parse(localStorage.getItem('user') || localStorage.getItem('shopmail_user') || '{}');
+  var email = savedUser.email || localStorage.getItem('userEmail') || localStorage.getItem('email');
+  if(!email){ alert("Please log in again to continue"); return; }
   var handler = PaystackPop.setup({
     key: 'pk_live_275222fd894e8ea3093de5f72b5c456de8c1b5bd',
     email: email,
