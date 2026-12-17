@@ -90,6 +90,7 @@
   <span onclick="togglePass()" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);cursor:pointer;font-size:18px">👁️</span>
 </div>
 <button class="create" id="authBtn" onclick="doAuth()">Create Account</button>
+   <button id="installBtn" style="display:none; width:100%; margin-top:10px; padding:14px; background:#000; color:#fff; border:none; border-radius:12px; font-weight:700; cursor:pointer;">⬇️ Install App</button>
 <p class="magic" id="magicText">We'll send you a magic link to verify your email. Then you'll set your password.</p>
   </div>
 
@@ -450,6 +451,25 @@ render();
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("/sw.js");
   }
+</script>
+<script>
+ let deferredPrompt;
+const installBtn = document.getElementById('installBtn');
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  installBtn.style.display = 'block';
+});
+installBtn.addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  installBtn.style.display = 'none';
+});
+window.addEventListener('appinstalled', () => {
+  installBtn.style.display = 'none';
+});
 </script>
 </body>
 </html>
