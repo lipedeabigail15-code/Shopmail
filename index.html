@@ -455,6 +455,25 @@ render();
 <script>
  let deferredPrompt;
 const installBtn = document.getElementById('installBtn');
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
+const isInStandalone = window.navigator.standalone === true;
+
+if (isIOS && !isInStandalone) {
+  installBtn.style.display = 'block';
+}
+
+installBtn.addEventListener('click', async () => {
+  if (isIOS) {
+    alert('To install ShopMail:\n\n1. Tap the Share button at the bottom (square with arrow up)\n2. Scroll down and tap "Add to Home Screen"\n3. Tap "Add"');
+    return;
+  }
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const { outcome } = await deferredPrompt.userChoice;
+  if (outcome === 'accepted') installBtn.style.display = 'none';
+  deferredPrompt = null;
+});
+
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
   deferredPrompt = e;
