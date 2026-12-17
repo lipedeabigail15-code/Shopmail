@@ -174,8 +174,6 @@ let _savedCredits = JSON.parse(localStorage.getItem('shopmail_session') || '{}')
 if(_savedCredits.planExpires && Date.now() > _savedCredits.planExpires){ _savedCredits.emailsLeft = 0; _savedCredits.isUnlimited = false; }
 let emailsLeft = (typeof _savedCredits.emailsLeft === 'number' ? _savedCredits.emailsLeft : 100);
 let isUnlimited = _savedCredits.isUnlimited || false;
-let emailsLeft = (typeof _savedCredits.emailsLeft === 'number' ? _savedCredits.emailsLeft : 100);
-let isUnlimited = false;
 const MAX_MAILS = 12000;
  // Check session on load - expire after 3 hours
 const savedSession = JSON.parse(localStorage.getItem('shopmail_session') || 'null');
