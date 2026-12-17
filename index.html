@@ -197,7 +197,8 @@ if(savedSession){
   if(!savedPw){ alert('No password set for this email. Use magic link first.'); return; }
   if(btoa(pw) === savedPw){
     let name = email.split('@')[0];
-    localStorage.setItem('shopmail_session', JSON.stringify({ name, email, exp: Date.now() + 3*60*60*1000 }));
+  let _old = JSON.parse(localStorage.getItem('shopmail_session') || '{}');
+localStorage.setItem('shopmail_session', JSON.stringify({ name, email, exp: Date.now() + 3*60*60*1000, emailsLeft: _old.emailsLeft ?? 100, isUnlimited: _old.isUnlimited || false, planExpires: _old.planExpires || 0 }));
     showApp(name, email);
   } else {
     alert('Wrong password');
@@ -285,7 +286,8 @@ setTimeout(() => { window.location.reload(); }, 500);
   if (!r.ok) { toast('Link expired, request a new one'); return; }
   const { email } = await r.json();
      let name = localStorage.getItem('sm_name') || email.split('@')[0];
-    localStorage.setItem('shopmail_session', JSON.stringify({ name, email, exp: Date.now() + 3*60*60*1000 }));
+  let _old = JSON.parse(localStorage.getItem('shopmail_session') || '{}');
+localStorage.setItem('shopmail_session', JSON.stringify({ name, email, exp: Date.now() + 3*60*60*1000, emailsLeft: _old.emailsLeft ?? 100, isUnlimited: _old.isUnlimited || false, planExpires: _old.planExpires || 0 }));
 // Ask to set password if they don't have one yet
 let savedPw = localStorage.getItem('pw_' + email);
 if(!savedPw){
