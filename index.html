@@ -170,7 +170,7 @@
  let mode = 'signup';
 let authMode = 'signup';
 let subscribers = [];
-let _savedCredits = JSON.parse(localStorage.getItem('shopmail_session') || '{}');
+let _savedCredits = JSON.parse(localStorage.getItem('shopmail_credits') || localStorage.getItem('shopmail_session') || '{}');
 if(_savedCredits.planExpires && Date.now() > _savedCredits.planExpires){ _savedCredits.emailsLeft = 0; _savedCredits.isUnlimited = false; }
 let emailsLeft = (typeof _savedCredits.emailsLeft === 'number' ? _savedCredits.emailsLeft : 100);
 let isUnlimited = _savedCredits.isUnlimited || false;
@@ -179,14 +179,19 @@ const MAX_MAILS = 12000;
 const savedSession = JSON.parse(localStorage.getItem('shopmail_session') || 'null');
 if(savedSession){
   if(Date.now() > savedSession.exp){
+    localStorage.setItem('shopmail_credits', JSON.stringify({emailsLeft: savedSession.emailsLeft ?? 100, isUnlimited: savedSession.isUnlimited || false, planExpires: savedSession.planExpires || 0}));
     localStorage.removeItem('shopmail_session');
   } else {
     showApp(savedSession.name || '', savedSession.email);
     setTimeout(() => {
+      let _s = JSON.parse(localStorage.getItem('shopmail_session') || '{}');
+      localStorage.setItem('shopmail_credits', JSON.stringify({emailsLeft: _s.emailsLeft ?? emailsLeft, isUnlimited: _s.isUnlimited || isUnlimited, planExpires: _s.planExpires || 0}));
       localStorage.removeItem('shopmail_session');
       alert('Session expired. Please log in again.');
       location.reload();
     }, savedSession.exp - Date.now());
+  }
+}
   }
 }
  function loginWithPassword(){
@@ -387,6 +392,7 @@ async function sendPromo(){
 let _s = JSON.parse(localStorage.getItem('shopmail_session') || '{}');
 _s.emailsLeft = emailsLeft;
 localStorage.setItem('shopmail_session', JSON.stringify(_s));
+   localStorage.setItem('shopmail_credits', JSON.stringify({emailsLeft: emailsLeft, isUnlimited: isUnlimited, planExpires: _s.planExpires || 0}));
     if(!isUnlimited){ emailsLeft -= subscribers.length; }
     const toast = document.createElement('div');
 toast.textContent = `Promo sent to ${subscribers.length} subscribers\nEmails left: ${isUnlimited ? 'Unlimited' : emailsLeft}`;
@@ -419,6 +425,7 @@ _s2.isUnlimited = isUnlimited;
 let _days = planName=='Daily'?1: planName=='Weekly'?7: planName=='Monthly'?30: planName=='Yearly'?365:0;
 _s2.planExpires = Date.now() + _days*24*60*60*1000;
 localStorage.setItem('shopmail_session', JSON.stringify(_s2));
+     localStorage.setItem('shopmail_credits', JSON.stringify({emailsLeft: emailsLeft, isUnlimited: isUnlimited, planExpires: _s2.planExpires || 0}));
       render();
       hidePlans();
       alert('Payment successful! Plan: '+planName+'\nRef: '+response.reference+'\n'+(planName==='Yearly' ? 'You now have UNLIMITED mails!' : '+'+add+' emails added. Total left: '+emailsLeft));
