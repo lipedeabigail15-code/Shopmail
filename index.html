@@ -387,11 +387,11 @@ async function sendPromo(){
 
     let data = await res.json();
     if(!res.ok){ alert('Failed: ' + (data.error || 'Unknown error')); return; }
+   if(!isUnlimited){ emailsLeft -= subscribers.length; }
 let _s = JSON.parse(localStorage.getItem('shopmail_session') || '{}');
 _s.emailsLeft = emailsLeft;
 localStorage.setItem('shopmail_session', JSON.stringify(_s));
    localStorage.setItem('shopmail_credits', JSON.stringify({emailsLeft: emailsLeft, isUnlimited: isUnlimited, planExpires: _s.planExpires || 0}));
-    if(!isUnlimited){ emailsLeft -= subscribers.length; }
     const toast = document.createElement('div');
 toast.textContent = `Promo sent to ${subscribers.length} subscribers\nEmails left: ${isUnlimited ? 'Unlimited' : emailsLeft}`;
 toast.style.cssText = 'position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:12px 16px;border-radius:10px;z-index:9999;white-space:pre-line;text-align:center';
