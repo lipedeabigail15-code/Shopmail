@@ -80,6 +80,14 @@
       <button id="tabSignup" class="active" onclick="switchTab('signup')">Sign Up</button>
       <button id="tabLogin" onclick="switchTab('login')">Login</button>
     </div>
+   <div id="loginForm" style="display:none;">
+  <input id="loginEmail" type="email" placeholder="Email address">
+  <div style="position:relative">
+    <input id="loginPassword" type="password" placeholder="Password" style="width:100%;padding-right:40px">
+    <span onclick="togglePass('loginPassword')" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);cursor:pointer;font-size:18px">👁️</span>
+  </div>
+  <button class="create" id="loginBtn" onclick="doLogin()">Login</button>
+</div>
     <div id="signupFields">
       <input id="yourName" placeholder="Your Name">
       <input id="Business Name" placeholder="Business Name e.g. Ada's Boutique"
