@@ -246,9 +246,10 @@ function switchTab(m){
   document.getElementById('loginForm').style.display=m=='login'?'block':'none';
 }
 
-function togglePass(){
-  let p = document.getElementById('authPassword');
+function togglePass(id){
+  let p = document.getElementById(id||'authPassword');
   p.type = p.type === 'password' ? 'text' : 'password';
+}
 }
 function toast(msg) {
   let t = document.getElementById('toast');
