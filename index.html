@@ -259,31 +259,20 @@ function togglePass(id){
   authMode = 'login';
   doAuth();
 }
- async function doForgotPassword(){
+async function doForgotPassword(){
   const email = document.getElementById('loginEmail').value.trim();
   if(!email){ alert('Please enter your email address first'); return; }
 
-  const { error } = await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: window.location.origin + '/index.html'
+  // Send the same magic link you use for signup - it lets them back in
+  const r = await fetch('/api/auth', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email })
   });
 
-  if(error){ alert(error.message); }
-  else{ alert('Password reset link sent! Check your email - it expires in 1 hour.'); }
+  if(r.ok){ alert('Reset link sent! Check your email and click the link to log back in and set a new password.'); }
+  else{ alert('Could not send link, try again'); }
 }
- // If user came from password reset email, ask for new password
-window.addEventListener('load', async () => {
-  const hash = window.location.hash;
-  if(hash.includes('type=recovery')){
-    const newPass = prompt('Enter your new password:');
-    if(!newPass) return;
-    const { error } = await supabase.auth.updateUser({ password: newPass });
-    if(error){ alert(error.message); }
-    else{ 
-      alert('Password changed! Now log in with your new password.');
-      window.location.hash = '';
-    }
-  }
-});
 function toast(msg) {
   let t = document.getElementById('toast');
   if (!t) {
