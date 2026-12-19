@@ -239,15 +239,11 @@ function hidePlans(){
   window.scrollTo(0,0);
 }
 function switchTab(m){
- mode=m; authMode=m;
+  mode=m; authMode=m;
   document.getElementById('tabSignup').className=m=='signup'?'tab active':'tab';
   document.getElementById('tabLogin').className=m=='login'?'tab active':'tab';
   document.getElementById('signupFields').style.display=m=='signup'?'block':'none';
-  document.getElementById('authEmail').style.display='block';
-  document.getElementById('authPassword').style.display='block';
-  document.getElementById('authBtn').style.display='block';
-  document.getElementById('magicText').style.display=m=='signup'?'block':'none';
-  document.getElementById('authBtn').innerText=m=='signup'?'Create Account':'Login';
+  document.getElementById('loginForm').style.display=m=='login'?'block':'none';
 }
 
 function togglePass(){
