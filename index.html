@@ -271,8 +271,8 @@ function toast(msg) {
 }
 async function doAuth() {
   const email = document.getElementById('authEmail').value.trim();
-  const nm = document.getElementById('yourName').value.trim();
-  const shop = document.getElementById('shopName').value.trim();
+ const nm = document.getElementById('yourName')?.value?.trim() || '';
+const shop = document.getElementById('shopName')?.value?.trim() || '';
   if (nm) localStorage.setItem('sm_name', nm);
   if (shop) localStorage.setItem('sm_shop', shop);
   if (!email || !email.includes('@')) { toast('Enter a valid email'); return; }
