@@ -231,14 +231,15 @@ function hidePlans(){
   window.scrollTo(0,0);
 }
 function switchTab(m){
-  mode = m;
-  authMode = m;
-  document.getElementById('tabSignup').className = m=='signup'?'active':'';
-  document.getElementById('tabLogin').className = m=='login'?'active':'';
-  document.getElementById('signupFields').style.display = m=='signup'?'block':'none';
-  document.getElementById('authPassword').style.display = 'block';
-  document.getElementById('magicText').style.display = m=='signup'?'block':'none';
-  document.getElementById('authBtn').innerText = m=='signup' ? 'Create Account' : 'Login';
+  mode=m;
+  document.getElementById('tabSignup').className=m=='signup'?'tab active':'tab';
+  document.getElementById('tabLogin').className=m=='login'?'tab active':'tab';
+  document.getElementById('signupFields').style.display=m=='signup'?'block':'none';
+  document.getElementById('authEmail').style.display='block';
+  document.getElementById('authPassword').style.display='block';
+  document.getElementById('authBtn').style.display='block';
+  document.getElementById('magicText').style.display=m=='signup'?'block':'none';
+  document.getElementById('authBtn').innerText=m=='signup'?'Create Account':'Login';
 }
 
 function togglePass(){
