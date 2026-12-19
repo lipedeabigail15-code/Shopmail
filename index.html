@@ -231,7 +231,7 @@ function hidePlans(){
   window.scrollTo(0,0);
 }
 function switchTab(m){
-  mode=m;
+ mode=m; authMode=m;
   document.getElementById('tabSignup').className=m=='signup'?'tab active':'tab';
   document.getElementById('tabLogin').className=m=='login'?'tab active':'tab';
   document.getElementById('signupFields').style.display=m=='signup'?'block':'none';
