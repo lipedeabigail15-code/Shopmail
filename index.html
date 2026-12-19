@@ -263,6 +263,9 @@ async function doForgotPassword(){
   const email = document.getElementById('loginEmail').value.trim();
   if(!email){ alert('Please enter your email address first'); return; }
 
+  // DELETE old password first, so magic link will force them to set a NEW one
+  localStorage.removeItem('pw_' + email);
+
   // Send the same magic link you use for signup - it lets them back in
   const r = await fetch('/api/auth', {
     method: 'POST',
@@ -270,7 +273,7 @@ async function doForgotPassword(){
     body: JSON.stringify({ email })
   });
 
-  if(r.ok){ alert('Reset link sent! Check your email and click the link to log back in and set a new password.'); }
+  if(r.ok){ alert('Reset link sent! Check your email and click the link to set a new password.'); }
   else{ alert('Could not send link, try again'); }
 }
 function toast(msg) {
