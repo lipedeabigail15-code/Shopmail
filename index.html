@@ -249,6 +249,7 @@ function switchTab(m){
 function togglePass(id){
   let p = document.getElementById(id||'authPassword');
   p.type = p.type === 'password' ? 'text' : 'password';
+ }
  function doLogin(){
   document.getElementById('authEmail').value = document.getElementById('loginEmail').value.trim();
   document.getElementById('authPassword').value = document.getElementById('loginPassword').value;
