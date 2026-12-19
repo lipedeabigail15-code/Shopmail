@@ -87,6 +87,9 @@
     <span onclick="togglePass('loginPassword')" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);cursor:pointer;font-size:18px">👁️</span>
   </div>
   <button class="create" id="loginBtn" onclick="doLogin()">Login</button>
+    <p style="text-align:center;margin-top:10px;font-size:14px;">
+  <a href="#" onclick="doForgotPassword();return false;" style="color:#6d28d9;text-decoration:none;">Forgot password?</a>
+</p>
 </div>
     <div id="signupFields">
       <input id="yourName" placeholder="Your Name">
@@ -256,6 +259,31 @@ function togglePass(id){
   authMode = 'login';
   doAuth();
 }
+ async function doForgotPassword(){
+  const email = document.getElementById('loginEmail').value.trim();
+  if(!email){ alert('Please enter your email address first'); return; }
+
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: window.location.origin + '/index.html'
+  });
+
+  if(error){ alert(error.message); }
+  else{ alert('Password reset link sent! Check your email - it expires in 1 hour.'); }
+}
+ // If user came from password reset email, ask for new password
+window.addEventListener('load', async () => {
+  const hash = window.location.hash;
+  if(hash.includes('type=recovery')){
+    const newPass = prompt('Enter your new password:');
+    if(!newPass) return;
+    const { error } = await supabase.auth.updateUser({ password: newPass });
+    if(error){ alert(error.message); }
+    else{ 
+      alert('Password changed! Now log in with your new password.');
+      window.location.hash = '';
+    }
+  }
+});
 function toast(msg) {
   let t = document.getElementById('toast');
   if (!t) {
