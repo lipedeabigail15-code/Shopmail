@@ -281,7 +281,7 @@ function toast(msg) {
   if (!t) {
     t = document.createElement('div');
     t.id = 'toast';
-    t.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:12px 20px;border-radius:8px;z-index:9999;font-family:Arial;font-size:14px';
+  t.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:12px 20px;border-radius:10px;z-index:9999;';
     document.body.appendChild(t);
   }
   t.textContent = msg;
@@ -305,8 +305,8 @@ const shop = document.getElementById('shopName')?.value?.trim() || '';
     if (!savedPw) { toast('No password set yet. Signup with magic link once to set it.'); return; }
     if (savedPw === btoa(pw)) {
       localStorage.setItem('shopmail_session', JSON.stringify({ name: localStorage.getItem('sm_name') || email.split('@')[0], email, exp: Date.now() + 3*60*60*1000 }));
-      toast('Logged in!');
-setTimeout(() => { window.location.reload(); }, 500);
+toast('Welcome to Shopmail');
+setTimeout(() => { window.location.reload(); }, 2000);
     } else {
       toast('Wrong password');
     }
