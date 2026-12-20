@@ -1,5 +1,5 @@
 import crypto from 'crypto';
-
+import { sql } from '@vercel/postgres';
 const SECRET = process.env.JWT_SECRET || process.env.AUTH_SECRET || 'dev-secret-change-me';
 
 function b64url(buf) {
@@ -62,7 +62,7 @@ export default async function handler(req, res) {
     if (!email) return res.status(400).json({ error: 'Email required' });
 
     const token = makeToken(email);
-   const link = 'https://shopmail-murex.vercel.app/?token=' + token;
+   const link = 'https://shopmail-murex.vercel.app/api/auth?token=' + token;
     const htmlContent = '<div style="font-family:Arial,sans-serif;max-width:480px;margin:0 auto;padding:24px"><h1>Verify your email</h1><p>Click the button below to verify your email:</p><a href="' + link + '" style="display:inline-block;background:#2563eb;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none">Verify my account</a></div>';
 
     const response = await fetch('https://api.brevo.com/v3/smtp/email', {
