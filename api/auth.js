@@ -49,7 +49,7 @@ export default async function handler(req, res) {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        sender: { name: 'Shopmail', email: 'shopmailservices@gmail.com' },
+       sender: { name: 'Shopmail', email: 'hello.shopmailsupport@gmail.com' },
         to: [{ email }],
         subject: 'Verify your Shopmail account',
         htmlContent
