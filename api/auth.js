@@ -26,12 +26,35 @@ function verifyToken(token) {
 }
 
 export default async function handler(req, res) {
-  if (req.method === 'GET') {
-    const email = verifyToken(req.query.token);
-    if (!email) return res.status(401).json({ error: 'Invalid or expired link' });
-    return res.status(200).json({ ok: true, email });
+ if (req.method === 'GET') {
+  const email = verifyToken(req.query.token);
+  if (!email) return res.status(400).json({ error: 'Invalid or expired token' });
+
+  await sql`UPDATE users SET verified = true, verification_token = NULL WHERE email = ${email}`;
+
+  // Welcome email AFTER verification
+  try {
+    const users = await sql`SELECT name FROM users WHERE email = ${email}`;
+    const name = users.length ? users[0].name : '';
+
+    const welcomeHtml = '<div style="font-family:Arial,sans-serif;max-width:480px;margin:0 auto;padding:24px"><h1>Welcome to Shopmail!</h1><p>Hi ' + (name || '') + ',</p><p>Your email is verified and your account is ready.</p><p>You can now log in to Shopmail and start sending <b>bulk emails</b> to your contacts - fast, easy, and all in one place.</p><a href="https://shopmail-murex.vercel.app/" style="display:inline-block;background:#2563eb;color:white;padding:12px 24px;text-decoration:none;border-radius:8px;margin-top:16px;">Start Sending Bulk Mail</a><p style="margin-top:20px;color:#666;font-size:13px;">Happy sending!<br>- The Shopmail Team</p></div>';
+
+    await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: { 'api-key': process.env.BREVO_API_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        sender: { name: 'Shopmail', email: 'hello.shopmailsupport@gmail.com' },
+        to: [{ email: email }],
+        subject: 'Welcome to Shopmail 🎉',
+        htmlContent: welcomeHtml
+      })
+    });
+  } catch (e) {
+    console.log('Welcome email failed:', e.message);
   }
 
+  return res.status(200).json({ ok: true, email: email });
+}
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
   try {
