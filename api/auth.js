@@ -63,7 +63,7 @@ export default async function handler(req, res) {
 
    // Check if email already exists
 try {
-  const existing = await sql`SELECT email, verified FROM users WHERE email = ${email}`;
+ const { rows: existing } = await sql`SELECT email, verified FROM users WHERE email = ${email}`;
   if (existing.length > 0 && existing[0].verified) {
     return res.status(409).json({ error: 'Email already exists. Please log in instead.' });
   }
