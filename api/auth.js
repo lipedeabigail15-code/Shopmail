@@ -55,3 +55,9 @@ if (!response.ok) {
   console.log('BREVO ERROR:', errText);
   return res.status(500).json({ error: 'Failed to send email', detail: errText });
 }
+ return res.status(200).json({ ok: true, message: 'Verification email sent' });
+} catch (e) {
+  console.error(e);
+  return res.status(500).json({ error: 'Server error', detail: String(e) });
+}
+}  
