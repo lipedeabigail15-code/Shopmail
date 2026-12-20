@@ -1,6 +1,6 @@
 import crypto from 'crypto';
 
-const SECRET = process.env.JWT_SECRET || 'dev-secret-change-me';
+const SECRET = process.env.JWT_SECRET || process.env.AUTH_SECRET || 'dev-secret-change-me';
 
 function b64url(buf) {
   return Buffer.from(buf).toString('base64')
