@@ -61,6 +61,19 @@ export default async function handler(req, res) {
     const { email, name } = req.body || {};
     if (!email) return res.status(400).json({ error: 'Email required' });
 
+   // Check if email already exists
+try {
+  const existing = await sql`SELECT email, verified FROM users WHERE email = ${email}`;
+  if (existing.length > 0 && existing[0].verified) {
+    return res.status(409).json({ error: 'Email already exists. Please log in instead.' });
+  }
+  if (existing.length === 0) {
+    await sql`INSERT INTO users (email, name, verified) VALUES (${email}, ${name || ''}, false)`;
+  }
+} catch (e) {
+  console.log('DB check failed:', e.message);
+}
+
     const token = makeToken(email);
    const link = 'https://shopmail-murex.vercel.app/api/auth?token=' + token;
     const htmlContent = '<div style="font-family:Arial,sans-serif;max-width:480px;margin:0 auto;padding:24px"><h1>Verify your email</h1><p>Click the button below to verify your email:</p><a href="' + link + '" style="display:inline-block;background:#2563eb;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none">Verify my account</a></div>';
