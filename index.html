@@ -320,8 +320,9 @@ setTimeout(() => { window.location.reload(); }, 2000);
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ email })
   });
-  if (r.ok) toast('Check your email for the login link');
-  else toast('Could not send link, try again');
+  const d = await r.json().catch(()=>({}));
+if (r.ok) toast('Check your email for the login link');
+else toast(d.error || 'Could not send link, try again');
 }
 
 // Handle magic link when user clicks it in email
