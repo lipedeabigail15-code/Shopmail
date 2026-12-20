@@ -1,63 +1,76 @@
+import { createClient } from '@supabase/supabase-js';
 import crypto from 'crypto';
 
-const SECRET = process.env.AUTH_SECRET || 'change-this-secret';
+const supabase = createClient(
+  process.env.SUPABASE_URL,
+  process.env.SUPABASE_SERVICE_ROLE_KEY
+);
+
+const SECRET = process.env.JWT_SECRET || 'dev-secret-change-me';
+
+function b64url(buf) {
+  return Buffer.from(buf).toString('base64')
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/, '');
+}
 
 function makeToken(email) {
-  const payload = Buffer.from(JSON.stringify({
-    email,
-    exp: Date.now() + 15 * 60 * 1000
-  })).toString('base64url');
-  const sig = crypto.createHmac('sha256', SECRET).update(payload).digest('base64url');
+  const payload = Buffer.from(JSON.stringify({ email, exp: Date.now() + 24 * 60 * 60 * 1000 })).toString('base64url');
+  const sig = b64url(crypto.createHmac('sha256', SECRET).update(payload).digest());
   return payload + '.' + sig;
 }
 
 function verifyToken(token) {
-  const [payload, sig] = (token || '').split('.');
-  if (!payload || !sig) return null;
-  const expected = crypto.createHmac('sha256', SECRET).update(payload).digest('base64url');
+  if (!token) return null;
+  const [payload, sig] = token.split('.');
+  const expected = b64url(crypto.createHmac('sha256', SECRET).update(payload).digest());
   if (sig !== expected) return null;
   const data = JSON.parse(Buffer.from(payload, 'base64url').toString());
-  if (Date.now() > data.exp) return null;
+  if (data.exp < Date.now()) return null;
   return data.email;
 }
 
 export default async function handler(req, res) {
   if (req.method === 'GET') {
     const email = verifyToken(req.query.token);
-    if (!email) return res.status(401).json({ error: 'Link expired or invalid' });
-    return res.status(200).json({ email });
+    if (!email) return res.status(401).json({ error: 'Invalid or expired link' });
+    return res.status(200).json({ ok: true, email });
   }
 
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
-  const { email } = req.body || {};
-  if (!email || !email.includes('@')) return res.status(400).json({ error: 'Invalid email' });
+  try {
+    const { email, name } = req.body || {};
+    if (!email) return res.status(400).json({ error: 'Email required' });
 
-  const token = makeToken(email);
-  const link = `https://${req.headers.host}/?token=${token}`;
+    const token = makeToken(email);
+    const link = 'https://shopmail-rho.vercel.app/?token=' + token;
+    const htmlContent = '<div style="font-family:Arial,sans-serif;max-width:480px;margin:0 auto;padding:24px"><h1>Verify your email</h1><p>Click the button below to verify your email:</p><a href="' + link + '" style="display:inline-block;background:#2563eb;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none">Verify my account</a></div>';
 
-  const response = await fetch('https://api.brevo.com/v3/smtp/email', {
-    method: 'POST',
-    headers: {
-      'api-key': process.env.BREVO_API_KEY,
-      'Content-Type': 'application/json',
-      'Accept': 'application/json'
-    },
-    body: JSON.stringify({
-      sender: { name: 'Shopmail', email: 'lipedeabigail14@gmail.com' },
-       to: [{ email: email }],
-    subject: 'Welcome to Shopmail! 🎉 Verify your email to start sending bulk mails',
-htmlContent: `<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:24px;background:#f9f9f9;"><div style="background:#ffffff;padding:32px;border-radius:12px;text-align:center;"><h1 style="font-size:28px;margin:0;">Welcome to Shopmail! 🎉</h1><p style="font-size:16px;color:#333;margin:16px 0;">You're one click away from sending beautiful bulk mails to your customers.</p><p style="font-size:16px;color:#333;">Click the button below to verify your email and get started:</p><a href="${link}" style="display:inline-block;background:#000000;color:#ffffff;padding:14px 28px;border-radius:8px;text-decoration:none;font-weight:bold;font-size:16px;margin:16px 0;">Verify My Email</a><p style="font-size:13px;color:#888;">This link expires in 15 minutes. If you didn't create a Shopmail account, you can safely ignore this email.</p><p style="font-size:13px;color:#888;">— The Shopmail Team</p>... </div></div>`,
-    })
-  });
-if (!response.ok) {
-  const errText = await response.text();
-  console.log('BREVO ERROR:', errText);
-  return res.status(500).json({ error: 'Failed to send email', detail: errText });
+    const response = await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: {
+        'api-key': process.env.BREVO_API_KEY,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        sender: { name: 'Shopmail', email: 'shopmailservices@gmail.com' },
+        to: [{ email }],
+        subject: 'Verify your Shopmail account',
+        htmlContent
+      })
+    });
+
+    if (!response.ok) {
+      const errText = await response.text();
+      console.log('Brevo error:', errText);
+      return res.status(500).json({ error: 'Failed to send verification email', detail: errText });
+    }
+
+    return res.status(200).json({ ok: true, message: 'Verification email sent' });
+  } catch (e) {
+    console.error(e);
+    return res.status(500).json({ error: 'Server error', detail: String(e) });
+  }
 }
- return res.status(200).json({ ok: true, message: 'Verification email sent' });
-} catch (e) {
-  console.error(e);
-  return res.status(500).json({ error: 'Server error', detail: String(e) });
-}
-}  
