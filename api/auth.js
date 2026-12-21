@@ -59,7 +59,7 @@ export default async function handler(req, res) {
       console.log('Welcome email failed:', e.message);
     }
 
-    return res.status(200).json({ ok: true, email: email });
+  return res.redirect('https://shopmail-murex.vercel.app/?verified=1&email=' + encodeURIComponent(email));
   }
 
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
