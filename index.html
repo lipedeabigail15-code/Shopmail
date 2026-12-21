@@ -291,38 +291,49 @@ function toast(msg) {
 }
 async function doAuth() {
   const email = document.getElementById('authEmail').value.trim();
- const nm = document.getElementById('yourName')?.value?.trim() || '';
-const shop = document.getElementById('shopName')?.value?.trim() || '';
+  const nm = document.getElementById('yourName')?.value?.trim() || '';
+  const shop = document.getElementById('shopName')?.value?.trim() || '';
   if (nm) localStorage.setItem('sm_name', nm);
   if (shop) localStorage.setItem('sm_shop', shop);
   if (!email || !email.includes('@')) { toast('Enter a valid email'); return; }
 
-  // --- LOGIN: check password from localStorage, NO magic link ---
+  // --- LOGIN: check password on SERVER ---
   if (authMode === 'login') {
     const pw = document.getElementById('authPassword').value;
     if (!pw) { toast('Enter your password'); return; }
-    let savedPw = localStorage.getItem('pw_' + email);
-    if (!savedPw) { toast('No password set yet. Signup with magic link once to set it.'); return; }
-    if (savedPw === btoa(pw)) {
-      localStorage.setItem('shopmail_session', JSON.stringify({ name: localStorage.getItem('sm_name') || email.split('@')[0], email, exp: Date.now() + 3*60*60*1000 }));
-toast('Welcome to Shopmail');
-setTimeout(() => { window.location.reload(); }, 2000);
-    } else {
-      toast('Wrong password');
+    try {
+      const r = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password: pw })
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) { toast(d.error || 'Login failed'); return; }
+      localStorage.setItem('shopmail_session', JSON.stringify({ name: d.name || localStorage.getItem('sm_name') || email.split('@')[0], email, exp: Date.now() + 24*60*60*1000, token: d.token }));
+      toast('Welcome to Shopmail!');
+      setTimeout(() => { window.location.reload(); }, 1000);
+    } catch (e) {
+      toast('Login failed, try again');
     }
     return;
   }
 
-  // --- SIGNUP: magic link as before ---
-  toast('Sending login link...');
-  const r = await fetch('/api/auth', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email })
-  });
-  const d = await r.json().catch(()=>({}));
-if (r.ok) toast('Check your email for the login link');
-else toast(d.error || 'Could not send link, try again');
+  // --- SIGNUP: send email + name + password to server ---
+  const pw = document.getElementById('authPassword')?.value || '';
+  if (!pw) { toast('Choose a password'); return; }
+  toast('Sending verification email...');
+  try {
+    const r = await fetch('/api/auth', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, name: nm, password: pw })
+    });
+    const d = await r.json().catch(() => ({}));
+    if (r.ok) toast('Check your email to verify your account!');
+    else toast(d.error || 'Could not signup, try again');
+  } catch (e) {
+    toast('Signup failed, try again');
+  }
 }
 
 // Handle magic link when user clicks it in email
@@ -332,23 +343,15 @@ else toast(d.error || 'Could not send link, try again');
   const r = await fetch('/api/auth?token=' + encodeURIComponent(token));
   if (!r.ok) { toast('Link expired, request a new one'); return; }
   const { email } = await r.json();
-     let name = localStorage.getItem('sm_name') || email.split('@')[0];
+  let name = localStorage.getItem('sm_name') || email.split('@')[0];
   let _old = JSON.parse(localStorage.getItem('shopmail_session') || '{}');
-localStorage.setItem('shopmail_session', JSON.stringify({ name, email, exp: Date.now() + 3*60*60*1000, emailsLeft: _old.emailsLeft ?? 100, isUnlimited: _old.isUnlimited || false, planExpires: _old.planExpires || 0 }));
-// Ask to set password if they don't have one yet
-let savedPw = localStorage.getItem('pw_' + email);
-if(!savedPw){
-  let newPw = prompt('Set a password for next time (so you can login without email link):');
-  if(newPw && newPw.length >= 4){
-    localStorage.setItem('pw_' + email, btoa(newPw));
-    alert('Password saved! Next time you can login with email + password.');
-  }
-}
-    history.replaceState({}, '', '/');
-    showApp(name, email);
+  localStorage.setItem('shopmail_session', JSON.stringify({ name, email, exp: Date.now() + 24*60*60*1000, emailsLeft: _old.emailsLeft ?? 100, isUnlimited: _old.isUnlimited || false, planExpires: _old.planExpires || 0 }));
+  // No more localStorage password prompt - password is already saved on server at signup
+  history.replaceState({}, '', '/');
+  showApp(name, email);
   toast('Welcome to Shopmail');
 })();
- function showApp(name, email){
+function showApp(name, email){
   // Save session - expires after 3 hours
   localStorage.setItem('shopmail_session', JSON.stringify({
     email: email,
